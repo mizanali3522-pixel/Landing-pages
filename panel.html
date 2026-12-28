@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mizan Ads — Builder</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:linear-gradient(180deg,#ffffff,#f4f6fb);color:#111827;min-height:100vh;padding:18px 16px 96px}
+.wrap{max-width:760px;margin:auto}
+.profile{display:flex;align-items:center;gap:14px;background:#ffffff;border:1px solid #e5e9f2;box-shadow:0 10px 34px rgba(17,24,39,.08);border-radius:18px;padding:16px;margin-bottom:16px}
+.avatar{width:56px;height:56px;border-radius:50%;background:#111827;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#ffffff;flex:none}
+.profile b{font-size:18px}.profile small{color:#6b7280;display:block}
+.balance{margin-left:auto;text-align:right}.balance b{color:#111827;font-size:22px}.balance small{color:#6b7280;display:block}
+.card{background:#ffffff;border:1px solid #e5e9f2;box-shadow:0 10px 34px rgba(17,24,39,.08);border-radius:18px;padding:20px;margin-bottom:16px}
+h2{font-size:18px;margin-bottom:6px}.hint{color:#6b7280;font-size:13px;margin-bottom:14px}
+label{display:block;color:#374151;font-size:14px;margin:14px 0 6px}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #dfe4ef;background:#f9fafc;color:#111827;font-size:16px;outline:none}
+input:focus{border-color:#ffcd46}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.design{border:2px solid #e5e9f2;border-radius:16px;padding:12px;cursor:pointer;background:#ffffff;transition:.2s;text-align:center}
+.design:hover{transform:translateY(-3px)}
+.design.sel{border-color:#111827;box-shadow:0 12px 30px rgba(17,24,39,.14)}
+.thumb{height:190px;border-radius:14px;margin-bottom:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px;color:#fff;overflow:hidden;position:relative}
+.thumb .dot{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#141000;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.thumb .tname{font-size:17px;font-weight:900;letter-spacing:.5px}
+.thumb .toff{font-size:10px;font-weight:700;opacity:.95}
+.thumb .tfeat{font-size:9.5px;opacity:.75}
+.thumb .btn{margin-top:6px;width:92%;padding:8px 0;border-radius:9px;font-size:12px;font-weight:900;color:#141000;text-align:center}
+.design b{font-size:15px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.plan{border:2px solid #e5e9f2;border-radius:16px;padding:18px 12px;cursor:pointer;background:#ffffff;text-align:center;transition:.2s;position:relative}
+.plan.sel{border-color:#111827;box-shadow:0 12px 30px rgba(17,24,39,.14)}
+.plan .days{font-size:20px;font-weight:900}
+.plan .price{color:#111827;font-size:26px;font-weight:900;margin:6px 0}
+.plan small{color:#6b7280}
+.plan .tag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#111827;color:#ffffff;font-size:11px;font-weight:900;padding:3px 12px;border-radius:20px;white-space:nowrap}
+button.main{width:100%;padding:17px;border:0;border-radius:14px;background:#111827;color:#ffffff;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 14px 32px rgba(17,24,39,.28)}
+button.ghost{width:100%;padding:14px;border:1px solid #dfe4ef;border-radius:12px;background:#ffffff;color:#111827;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
+#result{display:none;text-align:center}
+#link{background:#f9fafc;border:1px dashed #111827;border-radius:12px;padding:15px;margin:14px 0;word-break:break-all;color:#111827;font-weight:700}
+.note{color:#8fa0c8;font-size:13px;margin-top:10px;line-height:1.5}
+.bottomnav{position:fixed;left:14px;right:14px;bottom:14px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border:1px solid #e5e9f2;border-radius:24px;display:flex;z-index:10;box-shadow:0 18px 44px rgba(17,24,39,.16);padding:8px}
+.bottomnav a{flex:1;text-align:center;padding:9px 4px 8px;color:#6b7280;text-decoration:none;font-size:12px;font-weight:700;border-radius:17px;transition:all .35s cubic-bezier(.34,1.56,.64,1);position:relative}
+.bottomnav a svg{width:24px;height:24px;display:block;margin:0 auto 3px;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.bottomnav a:active{transform:scale(.92)}
+.bottomnav a.active{background:#111827;color:#fff;box-shadow:0 10px 24px rgba(17,24,39,.3)}
+.bottomnav a.active svg{transform:translateY(-2px) scale(1.12)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.view-anim{animation:fadeUp .45s cubic-bezier(.22,1,.36,1)}
+.card{animation:fadeUp .5s cubic-bezier(.22,1,.36,1)}
+@keyframes pulseGlow{0%,100%{box-shadow:0 14px 32px rgba(17,24,39,.28)}50%{box-shadow:0 14px 42px rgba(17,24,39,.45)}}
+button.main{animation:pulseGlow 2.4s ease-in-out infinite}
+#qrbox{display:none;text-align:center;margin:16px 0}
+#qrbox img{width:220px;height:220px;border-radius:16px;border:1px solid #e5e9f2;padding:10px;background:#fff}
+.balance-hero{background:linear-gradient(135deg,#111827,#1f2937);color:#fff;border-radius:18px;padding:24px;text-align:center;margin-bottom:16px}
+.balance-hero small{color:#9ca3af}.balance-hero b{font-size:40px;display:block;margin-top:4px}
+</style>
+
+
+<style id="neon3d">
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&display=swap');
+*{font-family:'Outfit','Segoe UI',system-ui,sans-serif!important}
+body{background:
+ radial-gradient(700px 420px at 10% -6%,rgba(34,211,238,.28),transparent 60%),
+ radial-gradient(800px 500px at 110% 2%,rgba(236,72,153,.26),transparent 60%),
+ radial-gradient(900px 700px at 50% 118%,rgba(167,139,250,.34),transparent 65%),
+ linear-gradient(170deg,#ffffff 0%,#f5f3ff 45%,#eef6ff 100%)!important;
+ color:#1e1b3a!important;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+ background-image:radial-gradient(2.4px 2.4px at 16% 20%,rgba(168,85,247,.55),transparent),
+ radial-gradient(2px 2px at 84% 14%,rgba(34,211,238,.6),transparent),
+ radial-gradient(2.4px 2.4px at 70% 62%,rgba(236,72,153,.5),transparent),
+ radial-gradient(1.8px 1.8px at 26% 80%,rgba(99,102,241,.55),transparent),
+ radial-gradient(2px 2px at 93% 84%,rgba(168,85,247,.45),transparent);
+ animation:twinkle 4s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.4}to{opacity:1}}
+.wrap{position:relative;z-index:1}
+.profile,.card{background:linear-gradient(150deg,rgba(255,255,255,.82),rgba(255,255,255,.45))!important;
+ backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+ border:1px solid rgba(255,255,255,.9)!important;border-radius:24px!important;
+ box-shadow:0 24px 50px rgba(88,60,180,.16),inset 0 1px 0 rgba(255,255,255,1),
+ inset 0 -14px 28px rgba(167,139,250,.14),0 0 34px rgba(196,181,253,.35)!important}
+h2{font-weight:900;letter-spacing:.3px;color:#241b4d}
+.hint,.note,.profile small,.balance small{color:#6d6396!important}
+label{color:#3b3266!important;font-weight:700}
+input{background:rgba(255,255,255,.75)!important;border:1.5px solid #e3ddfb!important;
+ color:#1e1b3a!important;border-radius:15px!important;
+ box-shadow:inset 0 3px 9px rgba(88,60,180,.12),0 1px 0 rgba(255,255,255,1)!important}
+input:focus{border-color:#a855f7!important;box-shadow:inset 0 3px 9px rgba(88,60,180,.1),0 0 0 3px rgba(168,85,247,.22),0 0 22px rgba(168,85,247,.35)!important}
+input::placeholder{color:#a79cc9}
+.avatar{background:linear-gradient(145deg,#f472b6,#9333ea 55%,#2563eb)!important;color:#fff!important;
+ box-shadow:0 12px 28px rgba(147,51,234,.45),inset 0 2px 4px rgba(255,255,255,.7),inset 0 -6px 12px rgba(0,0,0,.25)!important}
+.balance b{color:#7c3aed!important}
+.balance-hero{background:linear-gradient(140deg,#8b5cf6,#db2777 58%,#2563eb)!important;color:#fff;
+ border:1px solid rgba(255,255,255,.65);box-shadow:0 22px 46px rgba(147,51,234,.4),
+ inset 0 1px 0 rgba(255,255,255,.65),inset 0 -16px 30px rgba(0,0,0,.22),0 0 36px rgba(217,70,239,.35)}
+.balance-hero small{color:#f5d0fe!important}
+.balance-hero b{text-shadow:0 0 22px rgba(255,255,255,.7)}
+.design,.plan{background:linear-gradient(155deg,rgba(255,255,255,.9),rgba(255,255,255,.55))!important;
+ border:1.5px solid rgba(255,255,255,.95)!important;border-radius:20px!important;
+ box-shadow:0 16px 34px rgba(88,60,180,.15),inset 0 1px 0 rgba(255,255,255,1)!important;
+ transition:all .3s cubic-bezier(.34,1.56,.64,1)!important}
+.design:hover,.plan:hover{transform:translateY(-4px) scale(1.02)}
+.design.sel,.plan.sel{border-color:#a855f7!important;
+ box-shadow:0 20px 42px rgba(88,60,180,.22),0 0 0 2px rgba(168,85,247,.5),0 0 32px rgba(168,85,247,.45),
+ inset 0 1px 0 rgba(255,255,255,1)!important;transform:translateY(-3px)}
+.plan .days{color:#241b4d}.plan .price{color:#db2777!important}
+.plan small{color:#6d6396!important}
+.plan .tag{background:linear-gradient(90deg,#ec4899,#9333ea)!important;color:#fff!important;
+ box-shadow:0 8px 18px rgba(219,39,119,.45),inset 0 1px 0 rgba(255,255,255,.65)}
+button.main,button.ghost{position:relative;border-radius:17px!important;font-weight:900;letter-spacing:.4px;
+ transition:all .16s ease!important;overflow:hidden}
+button.main{background:linear-gradient(180deg,#f0abfc 0%,#d946ef 32%,#9333ea 72%,#6d28d9 100%)!important;
+ color:#fff!important;border:1px solid rgba(255,255,255,.65)!important;
+ box-shadow:0 7px 0 #4c1d95,0 18px 36px rgba(147,51,234,.45),0 0 34px rgba(217,70,239,.4),
+ inset 0 2px 3px rgba(255,255,255,.8),inset 0 -8px 16px rgba(0,0,0,.25)!important;
+ text-shadow:0 1px 3px rgba(0,0,0,.3)}
+button.main::after,button.ghost::after{content:'';position:absolute;left:6%;right:6%;top:3px;height:42%;
+ border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.05));pointer-events:none}
+button.main:active{transform:translateY(5px);box-shadow:0 2px 0 #4c1d95,0 10px 22px rgba(147,51,234,.45),
+ inset 0 2px 3px rgba(255,255,255,.65),inset 0 -6px 14px rgba(0,0,0,.28)!important}
+button.ghost{background:linear-gradient(180deg,#67e8f9,#2563eb 78%)!important;
+ color:#fff!important;border:1px solid rgba(255,255,255,.65)!important;
+ box-shadow:0 6px 0 #1e3a8a,0 16px 32px rgba(37,99,235,.4),0 0 26px rgba(34,211,238,.4),
+ inset 0 2px 3px rgba(255,255,255,.75),inset 0 -8px 16px rgba(0,0,0,.22)!important}
+button.ghost:active{transform:translateY(4px);box-shadow:0 2px 0 #1e3a8a,0 10px 20px rgba(37,99,235,.4),
+ inset 0 2px 3px rgba(255,255,255,.65)!important}
+#link{background:rgba(255,255,255,.8)!important;border:1.5px dashed #06b6d4!important;color:#0369a1!important;
+ box-shadow:0 0 24px rgba(34,211,238,.3),inset 0 3px 9px rgba(88,60,180,.1)}
+#alink{background:rgba(255,255,255,.8)!important;border:1.5px dashed #ec4899!important;color:#be185d!important;
+ box-shadow:0 0 24px rgba(244,114,182,.3),inset 0 3px 9px rgba(88,60,180,.1)}
+#qrbox img{border:1px solid #e9e4fb!important;box-shadow:0 18px 40px rgba(88,60,180,.22),0 0 30px rgba(196,181,253,.45)}
+.bottomnav{background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(243,238,255,.78))!important;
+ backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);
+ border:1px solid rgba(255,255,255,.95)!important;border-radius:28px!important;
+ box-shadow:0 24px 52px rgba(88,60,180,.24),inset 0 1px 0 rgba(255,255,255,1),0 0 36px rgba(196,181,253,.4)!important}
+.bottomnav a{color:#6d6396!important}
+.bottomnav a.active{background:linear-gradient(180deg,#f0abfc,#9333ea 70%,#6d28d9)!important;color:#fff!important;
+ border-radius:20px!important;transform:translateY(-10px);
+ box-shadow:0 6px 0 #4c1d95,0 18px 34px rgba(147,51,234,.5),0 0 30px rgba(217,70,239,.5),
+ inset 0 2px 3px rgba(255,255,255,.75),inset 0 -8px 16px rgba(0,0,0,.25)!important}
+.bottomnav a.active svg{transform:translateY(-1px) scale(1.18);filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+</style>
+</head><body><div class="wrap">
+
+<div class="profile">
+  <div class="avatar" id="avatar">M</div>
+  <div><b id="pname">Guest</b><small id="puser">Login with Telegram</small></div>
+  <div class="balance"><b id="bal">₹0</b><small>Wallet balance</small></div>
+</div>
+
+<div id="view-wallet" style="display:none"><div class="card"><h2>💰 My Wallet</h2>
+<div class="balance-hero"><small>Available balance</small><b id="bal2">₹0</b></div>
+<div class="hint">Send payment via UPI, then submit a request here. Your balance updates after approval.</div>
+<div class="hint" style="margin-top:14px"><b style="color:#111827">Recent activity</b></div>
+<div id="history" class="note">No activity yet. Deposit karke pehla page banao.</div>
+<div class="hint" style="margin-top:18px"><b style="color:#111827">My pages</b></div>
+<div id="mypages" class="note">Abhi koi page nahi banaya.</div>
+</div></div>
+<div id="view-deposit" style="display:none"><div class="card"><h2>📷 Deposit</h2>
+<div class="hint">Amount daalo, QR scan karke UPI se pay karo, phir UTR daalkar request bhejo.</div>
+<label>Amount (₹)</label><input id="topamt" type="number" placeholder="e.g. 1000">
+<label>UPI UTR number</label><input id="utr" placeholder="Transaction number after payment">
+<button class="ghost" onclick="showQr()">📷 Show Deposit QR</button>
+<div id="qrbox"><img id="qrimg" alt="Deposit QR">
+<div class="note" id="qrtxt">Scan with any UPI app to pay</div></div>
+<button class="ghost" onclick="topup()">Submit Top-up Request</button>
+</div></div>
+<div id="view-home">
+
+<div class="card"><h2>1. Your details</h2>
+<div class="hint">Your pixel and bot token are saved encrypted and never shown to anyone.</div>
+<label>Channel name</label><input id="channelname" placeholder="e.g. MIZAN TOP">
+<label>Channel username</label><input id="channel" placeholder="e.g. mizantop (without @)">
+<label>Meta Pixel ID</label><input id="pixel" inputmode="numeric" placeholder="e.g. 123456789012345">
+<label>Conversions API Token</label><input id="token" type="password" placeholder="Token from Meta Events Manager">
+<label>Telegram Bot Token</label><input id="bottoken" type="password" placeholder="Token from BotFather">
+</div>
+
+<div class="card"><h2>2. Choose a design</h2>
+<div class="hint">Your page will be built in the design you pick.</div>
+<div class="grid" id="designs"></div>
+</div>
+
+<div class="card"><h2>3. Choose a plan</h2>
+<div class="hint">When the plan ends, your page pauses. Renew to bring it live again.</div>
+<div class="plans" id="plans"></div>
+</div>
+
+<button class="main" onclick="build()">⚡ BUILD MY PAGE</button>
+
+<div class="card" id="result" style="margin-top:16px"><h2>✅ Your page is live!</h2>
+<label style="text-align:left">🌐 Page link (use this in your ad)</label><div id="link"></div>
+<label style="text-align:left">📊 Analytics link (see your data here)</label><div id="alink" style="background:#0d1124;border:1px dashed #2e9bff;border-radius:12px;padding:15px;margin:8px 0 14px;word-break:break-all;color:#7cc4ff;font-weight:700"></div>
+<div class="note" id="summary"></div></div>
+
+</div></div>
+<nav class="bottomnav">
+<a href="#" id="nav-home" class="active" onclick="showView('home');return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Home</a>
+<a href="#" id="nav-wallet" onclick="showView('wallet');return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><circle cx="17" cy="15" r="1.4" fill="currentColor"/></svg>Wallet</a>
+<a href="#" id="nav-deposit" onclick="showView('deposit');return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M21 21v.01"/></svg>Deposit</a>
+<a href="https://t.me/mizansupport" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-4-7.5"/><path d="M21 3v6h-6"/></svg>Support</a>
+</nav>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+let myId = 'guest', design = 'Telegram Official', plan = 'd30';
+const DESIGNS = [
+ ['Telegram Official','linear-gradient(180deg,#f8fbff,#dbeafe)','#229ed9'],
+ ['Golden Premium','linear-gradient(160deg,#3a2a05,#171106)','#ffb300'],
+ ['Blue Trust','linear-gradient(160deg,#06203f,#061a33)','#2e9bff'],
+ ['Pink Offer','linear-gradient(160deg,#3a0a24,#2b0a1c)','#ff4d94'],
+ ['Royal Purple','linear-gradient(160deg,#2a0a4a,#1d0a33)','#9333ea'],
+ ['Emerald Pro','linear-gradient(160deg,#063a2a,#052e22)','#10b981'],
+ ['Crimson Bold','linear-gradient(160deg,#4a0a0a,#330a0a)','#dc2626']
+];
+document.getElementById('designs').innerHTML = DESIGNS.map(([name,bg,btn],i) =>
+ `<div class="design ${i===0?'sel':''}" onclick="pickDesign(this,'${name}')">
+   <div class="thumb" style="background:${bg}">
+     <div class="dot" style="background:${btn}">M</div>
+     <div class="tname">MIZAN TOP</div>
+     <div class="toff" style="color:${btn}">✔ Official Telegram Channel</div>
+     <div class="tfeat">Free to join • Daily posts • 1-tap access</div>
+     <div class="btn" style="background:${btn}">✈️ JOIN COMMUNITY NOW</div>
+   </div><b>${name}</b></div>`).join('');
+function pickDesign(el,name){document.querySelectorAll('.design').forEach(d=>d.classList.remove('sel'));el.classList.add('sel');design=name}
+async function loadMe(){
+  const initData = tg ? tg.initData : '';
+  const r = await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({initData:initData})});
+  const d = await r.json();
+  myId = d.id;
+  document.getElementById('pname').textContent = d.name || 'Guest';
+  document.getElementById('avatar').textContent = (d.name||'M').charAt(0).toUpperCase();
+  document.getElementById('puser').textContent = d.username ? '@'+d.username : 'ID: '+d.id;
+  document.getElementById('bal').textContent = '₹'+d.balance;
+  document.getElementById('bal2').textContent = '₹'+d.balance;
+  if(d.history && d.history.length){
+    document.getElementById('history').innerHTML = d.history.map(x=>
+      '<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eef1f6">'+
+      '<span>'+(x.type==='topup'?'⬆️ Deposit':x.type==='renew'?'🔄 Renew':'⚡ Page build')+'</span>'+
+      '<b style="color:'+(x.amount>0?'#16a34a':'#111827')+'">'+(x.amount>0?'+':'')+'₹'+x.amount+'</b></div>').join('');
+  }
+  if(d.myPages && d.myPages.length){
+    document.getElementById('mypages').innerHTML = d.myPages.map(pg=>
+      '<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eef1f6">'+
+      '<span>'+pg.name+' '+(pg.live?'<b style="color:#16a34a">● LIVE</b>':'<b style="color:#dc2626">● PAUSED</b>')+'</span>'+
+      '<b>'+pg.joins+' joins</b></div>').join('');
+  }
+  const order = [['trial7','TRIAL'],['d30','POPULAR'],['d90',''],['y1','BEST VALUE']];
+  document.getElementById('plans').innerHTML = order.map(([key,tag])=>{
+    const p = d.plans[key];
+    return `<div class="plan ${key==='d30'?'sel':''}" onclick="pickPlan(this,'${key}')">
+      ${tag?`<div class="tag">${tag}</div>`:''}
+      <div class="days">${p.label}</div><div class="price">₹${p.price}</div>
+      <small>Page ${p.days} din live</small></div>`}).join('');
+}
+function pickPlan(el,key){document.querySelectorAll('.plan').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');plan=key}
+async function topup(){
+  const amount = Number(document.getElementById('topamt').value);
+  if(!amount){alert('Enter an amount');return}
+  const r = await fetch('/api/wallet/topup',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({user:myId,amount:amount,utr:document.getElementById('utr').value.trim()})});
+  const d = await r.json(); alert(d.message||d.error||'Done');
+}
+async function build(){
+  const pixel = document.getElementById('pixel').value.trim();
+  if(!pixel){alert('Enter your Pixel ID first');return}
+  const r = await fetch('/api/build',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({user:myId,plan:plan,design:design,pixelId:pixel,
+      name:document.getElementById('channelname').value.trim()||'My Page',
+      channelName:document.getElementById('channelname').value.trim(),
+      channel:document.getElementById('channel').value.trim(),
+      token:document.getElementById('token').value.trim(),
+      botToken:document.getElementById('bottoken').value.trim(),indiaOnly:true})});
+  const d = await r.json();
+  if(!d.ok){alert(d.error||'Something went wrong');return}
+  document.getElementById('result').style.display='block';
+  document.getElementById('link').textContent = d.subdomainLink || (location.origin+d.link);
+  document.getElementById('alink').textContent = location.origin + d.analyticsLink;
+  document.getElementById('summary').textContent =
+    'Design: '+design+' • Expires: '+new Date(d.expiresAt).toLocaleDateString('en-IN')+' • Balance left: ₹'+d.balance;
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+  loadMe();
+}
+function showView(v){
+  const views={home:'view-home',wallet:'view-wallet',deposit:'view-deposit'};
+  Object.entries(views).forEach(([key,id])=>{
+    const el=document.getElementById(id);
+    el.style.display = key===v?'block':'none';
+    if(key===v){el.classList.remove('view-anim');void el.offsetWidth;el.classList.add('view-anim')}
+  });
+  document.querySelectorAll('.bottomnav a').forEach(a=>a.classList.remove('active'));
+  const nav=document.getElementById('nav-'+v);
+  if(nav) nav.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(v==='wallet') loadMe();
+}
+let upiId='yourupi@paytm';
+fetch('/api/config').then(r=>r.json()).then(d=>{upiId=d.upiId}).catch(()=>{});
+function showQr(){
+  const amount=Number(document.getElementById('topamt').value)||0;
+  const upi='upi://pay?pa='+encodeURIComponent(upiId)+'&pn=Mizan%20Ads'+(amount?'&am='+amount:'')+'&cu=INR';
+  document.getElementById('qrimg').src='https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=8&data='+encodeURIComponent(upi);
+  document.getElementById('qrtxt').textContent='Scan with any UPI app'+(amount?' to pay ₹'+amount:'')+' • '+upiId;
+  const box=document.getElementById('qrbox'); box.style.display='block';
+  box.classList.remove('view-anim'); void box.offsetWidth; box.classList.add('view-anim');
+  box.scrollIntoView({behavior:'smooth',block:'center'});
+}
+loadMe();
+</script></body></html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Panel</title>
+<style>
+*{margin:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:linear-gradient(170deg,#ffffff,#f5f3ff 50%,#eef6ff);color:#1e1b3a;padding:20px;font-family:'Outfit','Segoe UI',sans-serif}
+.wrap{max-width:900px;margin:auto}h1{font-size:26px;margin-bottom:16px}h1 span{color:#ffcd46}
+.card{background:rgba(255,255,255,.85);backdrop-filter:blur(16px);border:1px solid #fff;border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 20px 44px rgba(88,60,180,.16)}
+input{width:100%;padding:13px;border-radius:12px;border:1.5px solid #e3ddfb;background:#fff;color:#1e1b3a;font-size:16px;margin-bottom:10px}
+button{padding:11px 20px;border:1px solid rgba(255,255,255,.6);border-radius:13px;background:linear-gradient(180deg,#f0abfc,#9333ea 75%);color:#fff;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #4c1d95,0 14px 28px rgba(147,51,234,.4)} button:active{transform:translateY(3px);box-shadow:0 2px 0 #4c1d95}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:10px 8px;border-bottom:1px solid #eee9fb;text-align:left}
+th{color:#6d6396}.gold{color:#7c3aed;font-weight:800} h1 span{color:#db2777}
+</style></head><body><div class="wrap">
+<h1>MIZAN <span>ADMIN</span> PANEL</h1>
+<div class="card"><input id="key" type="password" placeholder="Admin key daalo">
+<button onclick="load()">Data Dekho</button></div>
+<div class="card" id="summary">Admin key daalkar data dekho.</div>
+<div class="card"><h3 style="margin-bottom:12px">Pending top-up requests</h3><div id="pending">—</div></div>
+<div class="card"><h3 style="margin-bottom:12px">Saare users</h3><div id="users">—</div></div>
+<div class="card"><h3 style="margin-bottom:12px">Saare pages</h3><div id="pages">—</div></div>
+</div><script>
+async function load(){
+ const key=document.getElementById('key').value.trim();
+ const r=await fetch('/api/admin/users?key='+encodeURIComponent(key));
+ const d=await r.json();
+ if(d.error){alert(d.error);return}
+ document.getElementById('summary').innerHTML=
+  'Kul users: <b class="gold">'+d.users.length+'</b> • Kul pages: <b class="gold">'+d.totalPages+
+  '</b> • Kul asli joins: <b class="gold">'+d.totalJoins+'</b>';
+ document.getElementById('pending').innerHTML=d.pendingTopups.length?
+  '<table><tr><th>User</th><th>Amount</th><th>UTR</th><th></th></tr>'+
+  d.pendingTopups.map(t=>'<tr><td>'+t.user+'</td><td>₹'+t.amount+'</td><td>'+(t.utr||'-')+
+   '</td><td><button onclick="approve(\''+t.id+'\')">Approve</button></td></tr>').join('')+'</table>'
+  :'Koi pending request nahi.';
+ document.getElementById('pages').innerHTML=d.pages&&d.pages.length?
+  '<table><tr><th>Page</th><th>Owner</th><th>Status</th><th>Joins</th><th>Fake roke</th><th>Action</th></tr>'+
+  d.pages.map(pg=>'<tr><td>'+pg.name+'</td><td>'+pg.owner+'</td><td>'+(pg.live?'🟢 LIVE':'🔴 PAUSED')+
+   '</td><td>'+pg.joins+'</td><td>'+pg.fakeStopped+'</td><td>'+
+   '<button onclick="pageAction(\'extend\',\''+pg.slug+'\')">+30 din</button> '+
+   '<button onclick="pageAction(\'pause\',\''+pg.slug+'\')">Pause</button></td></tr>').join('')+'</table>'
+  :'Abhi koi page nahi.';
+ document.getElementById('users').innerHTML=
+  '<table><tr><th>User ID</th><th>Balance</th><th>Pages</th><th>Live</th><th>Joins</th><th>Action</th></tr>'+
+  d.users.map(u=>'<tr><td>'+u.id+'</td><td>₹'+u.balance+'</td><td>'+u.pages+'</td><td>'+u.livePages+
+   '</td><td>'+u.totalJoins+'</td><td><button onclick="addBal(\''+u.id+'\')">+ Balance</button></td></tr>').join('')+'</table>';
+}
+async function approve(id){
+ const key=document.getElementById('key').value.trim();
+ const r=await fetch('/api/admin/approve',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({adminKey:key,id:id})});
+ const d=await r.json(); alert(d.ok?'Approve ho gaya, balance ₹'+d.balance:d.error); load();
+}
+async function pageAction(action,slug){
+ const key=document.getElementById('key').value.trim();
+ const r=await fetch('/api/admin/action',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({adminKey:key,action:action,slug:slug,days:30})});
+ const d=await r.json(); alert(d.ok?'Ho gaya':'Galti: '+d.error); load();
+}
+async function addBal(user){
+ const amount=Number(prompt(user+' ke wallet me kitna balance jodein? (₹)'));
+ if(!amount) return;
+ const key=document.getElementById('key').value.trim();
+ const r=await fetch('/api/admin/action',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({adminKey:key,action:'addBalance',user:user,amount:amount})});
+ const d=await r.json(); alert(d.ok?'Balance ab ₹'+d.balance:'Galti: '+d.error); load();
+}
+</script></body></html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Analytics</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{margin:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:#0a0c18;color:#eef2ff;padding:18px 16px 96px}
+.wrap{max-width:760px;margin:auto}h1{font-size:26px;margin-bottom:16px}h1 span{color:#ffcd46}
+.card{background:rgba(18,22,42,.9);border:1px solid #2a3358;border-radius:16px;padding:18px;margin-bottom:14px}
+.stats{display:flex;gap:10px;margin-top:14px}
+.stats div{flex:1;background:#0d1124;border:1px solid #2a3358;border-radius:12px;padding:12px;text-align:center}
+.stats b{color:#ffcd46;font-size:24px;display:block}.stats small{color:#9fb0d8}
+.live{color:#4ade80;font-weight:800}.paused{color:#f87171;font-weight:800}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;background:rgba(10,12,24,.96);border-top:1px solid #2a3358;display:flex}
+.bottomnav a{flex:1;text-align:center;padding:12px 4px 14px;color:#c6d2f2;text-decoration:none;font-size:13px;font-weight:700}
+.bottomnav a span{display:block;font-size:21px;margin-bottom:2px}
+</style></head><body><div class="wrap">
+<h1>📊 Meri <span>Analytics</span></h1><div id="list">Data load ho raha hai…</div>
+</div>
+<nav class="bottomnav">
+<a href="/"><span>🏠</span>Home</a><a href="/analytics"><span>📊</span>Analytics</a>
+<a href="https://t.me/mizansupport"><span>🆘</span>Support</a>
+<a href="https://t.me/mizansupport"><span>❓</span>Help</a></nav>
+<script>
+const tg=window.Telegram&&window.Telegram.WebApp; if(tg){tg.ready();tg.expand()}
+async function load(){
+ const r=await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({initData:tg?tg.initData:''})});
+ const me=await r.json();
+ const q=new URLSearchParams(location.search);
+ const apiUrl=q.get('page')?'/api/analytics?page='+encodeURIComponent(q.get('page'))+'&key='+encodeURIComponent(q.get('key')||'')
+   :'/api/analytics?user='+encodeURIComponent(me.id);
+ const r2=await fetch(apiUrl);
+ const d=await r2.json();
+ document.getElementById('list').innerHTML=d.pages.length?d.pages.map(pg=>
+  '<div class="card"><b style="font-size:19px">'+pg.name+'</b> '+
+  (pg.live?'<span class="live">● LIVE</span>':'<span class="paused">● PAUSED</span>')+
+  '<div style="color:#9fb0d8;margin-top:4px">'+pg.design+' • Expiry: '+
+  new Date(pg.expiresAt).toLocaleDateString('hi-IN')+'</div>'+
+  '<div class="stats"><div><b>'+pg.realClicks+'</b><small>Asli clicks</small></div>'+
+  '<div><b>'+pg.realJoins+'</b><small>Asli joins</small></div>'+
+  '<div><b>'+pg.fakeStopped+'</b><small>Fake roke gaye</small></div></div></div>').join('')
+  :'<div class="card">Abhi koi page nahi banaya. Home par jaakar pehla page banao.</div>';
+}
+load();
+</script></body></html>
