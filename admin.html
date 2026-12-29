@@ -15,6 +15,17 @@ th{color:#6d6396}.gold{color:#7c3aed;font-weight:800} h1 span{color:#db2777}
 <div class="card"><input id="key" type="password" placeholder="Admin key daalo">
 <button onclick="load()">Data Dekho</button></div>
 <div class="card" id="summary">Admin key daalkar data dekho.</div>
+<div class="card"><h3 style="margin-bottom:12px">⚙️ Settings</h3>
+<label>UPI ID (deposit QR me yahi aayegi)</label><input id="set-upi" placeholder="yourupi@paytm">
+<label>Support username</label><input id="set-support" placeholder="mizansupport">
+<label>Store ka naam</label><input id="set-store" placeholder="Mizan Ads">
+<label>Bot welcome message (/start par jayega)</label><input id="set-welcome" placeholder="✨ Welcome to Mizan Ads!">
+<button onclick="saveSettings()">Settings Save Karo</button></div>
+<div class="card"><h3 style="margin-bottom:12px">🎨 Naya landing design add karo</h3>
+<label>Design ka naam</label><input id="des-name" placeholder="Jaise: Ocean Blue">
+<label>Background (CSS gradient)</label><input id="des-bg" placeholder="linear-gradient(160deg,#06203f,#061a33)">
+<label>Button rang</label><input id="des-btn" type="color" value="#9333ea" style="height:52px;padding:6px">
+<button onclick="addDesign()">Design Add Karo</button></div>
 <div class="card"><h3 style="margin-bottom:12px">Pending top-up requests</h3><div id="pending">—</div></div>
 <div class="card"><h3 style="margin-bottom:12px">Saare users</h3><div id="users">—</div></div>
 <div class="card"><h3 style="margin-bottom:12px">Saare pages</h3><div id="pages">—</div></div>
@@ -63,5 +74,24 @@ async function addBal(user){
  const r=await fetch('/api/admin/action',{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({adminKey:key,action:'addBalance',user:user,amount:amount})});
  const d=await r.json(); alert(d.ok?'Balance ab ₹'+d.balance:'Galti: '+d.error); load();
+}
+async function saveSettings(){
+ const key=document.getElementById('key').value.trim();
+ const r=await fetch('/api/admin/settings',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({adminKey:key,
+   upiId:document.getElementById('set-upi').value.trim(),
+   support:document.getElementById('set-support').value.trim(),
+   storeName:document.getElementById('set-store').value.trim(),
+   welcome:document.getElementById('set-welcome').value.trim()})});
+ const d=await r.json(); alert(d.ok?'Settings save ho gayi ✅':'Galti: '+d.error);
+}
+async function addDesign(){
+ const key=document.getElementById('key').value.trim();
+ const r=await fetch('/api/admin/design',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({adminKey:key,
+   name:document.getElementById('des-name').value.trim(),
+   bg:document.getElementById('des-bg').value.trim(),
+   btn:document.getElementById('des-btn').value})});
+ const d=await r.json(); alert(d.ok?'Design add ho gaya, app me dikhne lagega 🎨':'Galti: '+d.error);
 }
 </script></body></html>

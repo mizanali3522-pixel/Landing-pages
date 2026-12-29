@@ -60,3 +60,11 @@ MINI APP + ADMIN + ANALYTICS:
   - User analytics: /analytics (asli clicks, asli joins, fake roke gaye)
   - Plans: 7 din trial ₹199, 30 din ₹499, 90 din ₹1199, 1 saal ₹3499
   - SUPPORT_USERNAME = support ka Telegram username
+
+UPDATE LAGANA (live site par):
+  1. Nayi ZIP ki files GitHub repo me upload karke purani files replace karo
+  2. Render apne aap naya version deploy kar dega (2-3 minute)
+  3. Main bot ka webhook ek baar lagao (browser me ye link kholo, apna token aur domain daalkar):
+     https://api.telegram.org/bot<MAIN_BOT_TOKEN>/setWebhook?url=https://TUMHARA-DOMAIN/telegram/webhook
+  4. Client ke bot ka webhook page bante hi apne aap lag jata hai
+  5. Admin panel: /admin — settings me UPI, support, store naam, welcome message badlo

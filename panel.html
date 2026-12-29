@@ -16,16 +16,16 @@ h2{font-size:18px;margin-bottom:6px}.hint{color:#6b7280;font-size:13px;margin-bo
 label{display:block;color:#374151;font-size:14px;margin:14px 0 6px}
 input{width:100%;padding:14px;border-radius:12px;border:1px solid #dfe4ef;background:#f9fafc;color:#111827;font-size:16px;outline:none}
 input:focus{border-color:#ffcd46}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
 .design{border:2px solid #e5e9f2;border-radius:16px;padding:12px;cursor:pointer;background:#ffffff;transition:.2s;text-align:center}
 .design:hover{transform:translateY(-3px)}
 .design.sel{border-color:#111827;box-shadow:0 12px 30px rgba(17,24,39,.14)}
-.thumb{height:190px;border-radius:14px;margin-bottom:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px;color:#fff;overflow:hidden;position:relative}
-.thumb .dot{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#141000;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
-.thumb .tname{font-size:17px;font-weight:900;letter-spacing:.5px}
-.thumb .toff{font-size:10px;font-weight:700;opacity:.95}
-.thumb .tfeat{font-size:9.5px;opacity:.75}
-.thumb .btn{margin-top:6px;width:92%;padding:8px 0;border-radius:9px;font-size:12px;font-weight:900;color:#141000;text-align:center}
+.thumb{border-radius:16px;margin-bottom:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px 12px;color:#fff;border:1px solid rgba(255,255,255,.25)}
+.thumb .dot{width:56px;height:56px;box-shadow:0 12px 26px rgba(15,23,42,.35),inset 0 2px 4px rgba(255,255,255,.65),inset 0 -8px 16px rgba(0,0,0,.25);flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:900;color:#fff;box-shadow:0 8px 20px rgba(15,23,42,.22)}
+.thumb .tname{font-size:19px;font-weight:900;letter-spacing:.4px;white-space:nowrap}
+.thumb .toff{font-size:11.5px;font-weight:800;white-space:nowrap}
+.thumb .tfeat{font-size:10.5px;opacity:.65;white-space:nowrap}
+.thumb .btn{margin-top:8px;box-shadow:0 6px 0 rgba(15,23,42,.3),0 16px 30px rgba(15,23,42,.35),inset 0 2px 3px rgba(255,255,255,.6);width:100%;padding:12px 4px;border-radius:12px;font-size:13.5px;font-weight:900;color:#fff;text-align:center;white-space:nowrap;box-shadow:0 10px 22px rgba(15,23,42,.25)}
 .design b{font-size:15px}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .plan{border:2px solid #e5e9f2;border-radius:16px;padding:18px 12px;cursor:pointer;background:#ffffff;text-align:center;transition:.2s;position:relative}
@@ -170,19 +170,35 @@ button.ghost:active{transform:translateY(4px);box-shadow:0 2px 0 #1e3a8a,0 10px 
 
 <div class="card"><h2>1. Your details</h2>
 <div class="hint">Your pixel and bot token are saved encrypted and never shown to anyone.</div>
-<label>Channel name</label><input id="channelname" placeholder="e.g. MIZAN TOP">
+<label>Channel name</label><input id="channelname" placeholder="e.g. Profit King">
 <label>Channel username</label><input id="channel" placeholder="e.g. mizantop (without @)">
+<label>Channel ID (private channel ke liye)</label><input id="channelid" placeholder="e.g. -1001234567890">
 <label>Meta Pixel ID</label><input id="pixel" inputmode="numeric" placeholder="e.g. 123456789012345">
 <label>Conversions API Token</label><input id="token" type="password" placeholder="Token from Meta Events Manager">
+<label>Ads by — apna naam (page ke neeche dikhega)</label><input id="brandname" placeholder="e.g. Ads by Rahul">
 <label>Telegram Bot Token</label><input id="bottoken" type="password" placeholder="Token from BotFather">
 </div>
 
 <div class="card"><h2>2. Choose a design</h2>
 <div class="hint">Your page will be built in the design you pick.</div>
 <div class="grid" id="designs"></div>
+<button class="ghost" onclick="openAll()">See All Designs →</button>
+
 </div>
 
-<div class="card"><h2>3. Choose a plan</h2>
+<div class="card"><h2>⏱️ Auto Redirect Timer</h2>
+<div class="hint">Page build karte time timer chuno. Jaise 5 second chuna, to visitor ke page khulte hi 5 second baad wo apne aap tumhare Telegram channel par chala jayega — join request wahi se jayegi, button dabane ki zaroorat nahi.</div>
+
+<div class="plans" id="timers" style="grid-template-columns:repeat(4,1fr)">
+<div class="plan sel" onclick="pickTimer(this,0)"><div class="days" style="font-size:16px">Off</div></div>
+<div class="plan" onclick="pickTimer(this,3)"><div class="days" style="font-size:16px">3 sec</div></div>
+<div class="plan" onclick="pickTimer(this,5)"><div class="days" style="font-size:16px">5 sec</div></div>
+<div class="plan" onclick="pickTimer(this,10)"><div class="days" style="font-size:16px">10 sec</div></div>
+</div>
+<div class="hint" style="margin-top:8px">Timer on karne par page khulte hi countdown chalega aur time khatam hote hi visitor apne aap Telegram par chala jayega.</div>
+</div>
+
+<div class="card"><h2>4. Choose a plan</h2>
 <div class="hint">When the plan ends, your page pauses. Renew to bring it live again.</div>
 <div class="plans" id="plans"></div>
 </div>
@@ -195,6 +211,12 @@ button.ghost:active{transform:translateY(4px);box-shadow:0 2px 0 #1e3a8a,0 10px 
 <div class="note" id="summary"></div></div>
 
 </div></div>
+<div id="allDesigns" style="display:none;position:fixed;inset:0;z-index:50;background:linear-gradient(170deg,#ffffff,#f5f3ff);overflow-y:auto;scroll-snap-type:y mandatory">
+<div style="position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:rgba(255,255,255,.85);backdrop-filter:blur(14px)">
+<b style="font-size:19px">All Designs</b>
+<button class="ghost" style="width:auto;margin:0;padding:10px 18px" onclick="closeAll()">✕ Close</button></div>
+<div id="allList"></div>
+</div>
 <nav class="bottomnav">
 <a href="#" id="nav-home" class="active" onclick="showView('home');return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Home</a>
 <a href="#" id="nav-wallet" onclick="showView('wallet');return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><circle cx="17" cy="15" r="1.4" fill="currentColor"/></svg>Wallet</a>
@@ -204,26 +226,65 @@ button.ghost:active{transform:translateY(4px);box-shadow:0 2px 0 #1e3a8a,0 10px 
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
-let myId = 'guest', design = 'Telegram Official', plan = 'd30';
+let myId = 'guest', design = 'Neon Classic', plan = 'd30';
 const DESIGNS = [
- ['Telegram Official','linear-gradient(180deg,#f8fbff,#dbeafe)','#229ed9'],
- ['Golden Premium','linear-gradient(160deg,#3a2a05,#171106)','#ffb300'],
- ['Blue Trust','linear-gradient(160deg,#06203f,#061a33)','#2e9bff'],
- ['Pink Offer','linear-gradient(160deg,#3a0a24,#2b0a1c)','#ff4d94'],
- ['Royal Purple','linear-gradient(160deg,#2a0a4a,#1d0a33)','#9333ea'],
- ['Emerald Pro','linear-gradient(160deg,#063a2a,#052e22)','#10b981'],
- ['Crimson Bold','linear-gradient(160deg,#4a0a0a,#330a0a)','#dc2626']
+ ['Neon Classic','linear-gradient(160deg,#3b0764,#1b0533)','#d946ef'],
+ ['Golden Hero','linear-gradient(160deg,#3a2a05,#171106)','#ffb300'],
+ ['Ocean Left','linear-gradient(160deg,#064e7a,#04263f)','#0ea5e9'],
+ ['Emerald Stats','linear-gradient(160deg,#065f46,#052e22)','#10b981'],
+ ['Sunset Timer','linear-gradient(160deg,#7c2d12,#3a1204)','#f97316'],
+ ['Candy Posts','linear-gradient(160deg,#831843,#3a0a24)','#ec4899'],
+ ['Violet Badge','linear-gradient(160deg,#4c1d95,#2e1065)','#9333ea'],
+ ['Crimson Sheet','linear-gradient(160deg,#7f1d1d,#3a0606)','#ef4444'],
+ ['Clean Minimal','linear-gradient(180deg,#ffffff,#eef2f9)','#2563eb'],
+ ['Midnight Pro','linear-gradient(160deg,#1f2937,#030712)','#e5e7eb']
 ];
-document.getElementById('designs').innerHTML = DESIGNS.map(([name,bg,btn],i) =>
+let ALL_DESIGNS = DESIGNS;
+function designCard(name,bg,btn,i,big){
+  const light = name==='Clean Minimal';
+  return `<div class="design ${design===name?'sel':''}" onclick="pickDesign(this,'${name}')" ${big?'style="scroll-snap-align:start;margin:14px 18px 26px"':''}>
+   <div class="thumb" style="background:${bg};${light?'color:#0f172a;':''}${big?'padding:34px 22px;':''}">
+     <span style="display:inline-block;background:${light?'#fff':'rgba(255,255,255,.18)'};border:1px solid ${light?'#e2e8f0':'rgba(255,255,255,.35)'};border-radius:20px;padding:4px 12px;font-size:${big?14:11}px;font-weight:700">● New posts inside</span>
+     <div class="dot" style="background:${btn};position:relative;${big?'width:96px;height:96px;font-size:44px;':''}">P<span style="position:absolute;right:-2px;bottom:-2px;width:${big?30:20}px;height:${big?30:20}px;border-radius:50%;background:#229ed9;color:#fff;font-size:${big?17:12}px;display:flex;align-items:center;justify-content:center;border:2px solid #fff">✓</span></div>
+     <div class="tname" style="${big?'font-size:34px;':''}">Profit King</div>
+     <div class="toff" style="${big?'font-size:16px;':''}">✈️ Official Telegram channel</div>
+     <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+       <span style="background:${light?'#fff':'rgba(255,255,255,.16)'};border:1px solid ${light?'#e2e8f0':'rgba(255,255,255,.3)'};border-radius:9px;padding:5px 9px;font-size:${big?13:10.5}px;font-weight:700">✓ Free</span>
+       <span style="background:${light?'#fff':'rgba(255,255,255,.16)'};border:1px solid ${light?'#e2e8f0':'rgba(255,255,255,.3)'};border-radius:9px;padding:5px 9px;font-size:${big?13:10.5}px;font-weight:700">🕐 Daily</span>
+       <span style="background:${light?'#fff':'rgba(255,255,255,.16)'};border:1px solid ${light?'#e2e8f0':'rgba(255,255,255,.3)'};border-radius:9px;padding:5px 9px;font-size:${big?13:10.5}px;font-weight:700">⚡ 1-tap</span>
+     </div>
+     <div style="width:100%;background:${light?'#fff':'rgba(255,255,255,.14)'};border:1px solid ${light?'#e2e8f0':'rgba(255,255,255,.28)'};border-radius:14px;padding:11px;text-align:left">
+       <b style="font-size:${big?15:12}px">🔒 Latest posts</b>
+       <div style="height:10px;border-radius:5px;background:${light?'#cbd5e1':'rgba(255,255,255,.55)'};filter:blur(3px);margin:8px 0;width:88%"></div>
+       <div style="height:10px;border-radius:5px;background:${light?'#cbd5e1':'rgba(255,255,255,.55)'};filter:blur(3px);width:62%"></div>
+     </div>
+     <div class="btn" style="background:${btn};${big?'font-size:20px;padding:18px 6px;':''}">✈️ Join the channel</div>
+   </div><b>${name}</b></div>`;
+}
+function renderDesigns(list){
+ALL_DESIGNS = list;
+document.getElementById('designs').innerHTML = list.slice(0,2).map(([name,bg,btn],i) => designCard(name,bg,btn,i,false)).join('');
+document.getElementById('allList').innerHTML = list.map(([name,bg,btn],i) => designCard(name,bg,btn,i,true)).join('');
+if(false) document.getElementById('designs').innerHTML = list.map(([name,bg,btn],i) =>
  `<div class="design ${i===0?'sel':''}" onclick="pickDesign(this,'${name}')">
    <div class="thumb" style="background:${bg}">
      <div class="dot" style="background:${btn}">M</div>
-     <div class="tname">MIZAN TOP</div>
+     <div class="tname">Profit King</div>
      <div class="toff" style="color:${btn}">✔ Official Telegram Channel</div>
      <div class="tfeat">Free to join • Daily posts • 1-tap access</div>
-     <div class="btn" style="background:${btn}">✈️ JOIN COMMUNITY NOW</div>
+     <div class="btn" style="background:${btn}">✈️ JOIN NOW</div>
    </div><b>${name}</b></div>`).join('');
-function pickDesign(el,name){document.querySelectorAll('.design').forEach(d=>d.classList.remove('sel'));el.classList.add('sel');design=name}
+}
+renderDesigns(DESIGNS);
+fetch('/api/designs').then(r=>r.json()).then(d=>{
+  if(d.designs && d.designs.length)
+    renderDesigns(d.designs.map(x=>[x.name,x.bg,x.btn]));
+}).catch(()=>{});
+function pickDesign(el,name){design=name;renderDesigns(ALL_DESIGNS);closeAll();}
+function openAll(){document.getElementById('allDesigns').style.display='block';document.body.style.overflow='hidden';}
+function closeAll(){document.getElementById('allDesigns').style.display='none';document.body.style.overflow='';}
+let timerSec=0;
+function pickTimer(el,sec){document.querySelectorAll('#timers .plan').forEach(p=>p.classList.remove('sel'));el.classList.add('sel');timerSec=sec;}
 async function loadMe(){
   const initData = tg ? tg.initData : '';
   const r = await fetch('/api/me',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -271,8 +332,10 @@ async function build(){
       name:document.getElementById('channelname').value.trim()||'My Page',
       channelName:document.getElementById('channelname').value.trim(),
       channel:document.getElementById('channel').value.trim(),
+      channelId:document.getElementById('channelid').value.trim(),
+      brandName:document.getElementById('brandname').value.trim().replace(/^ads by\s+/i,''),
       token:document.getElementById('token').value.trim(),
-      botToken:document.getElementById('bottoken').value.trim(),indiaOnly:true})});
+      botToken:document.getElementById('bottoken').value.trim(),timerSec:timerSec,indiaOnly:true})});
   const d = await r.json();
   if(!d.ok){alert(d.error||'Something went wrong');return}
   document.getElementById('result').style.display='block';
@@ -297,7 +360,9 @@ function showView(v){
   if(v==='wallet') loadMe();
 }
 let upiId='yourupi@paytm';
-fetch('/api/config').then(r=>r.json()).then(d=>{upiId=d.upiId}).catch(()=>{});
+fetch('/api/config').then(r=>r.json()).then(d=>{upiId=d.upiId;
+  document.querySelectorAll('a[href*="t.me/mizansupport"]').forEach(a=>a.href='https://t.me/'+d.support);
+}).catch(()=>{});
 function showQr(){
   const amount=Number(document.getElementById('topamt').value)||0;
   const upi='upi://pay?pa='+encodeURIComponent(upiId)+'&pn=Mizan%20Ads'+(amount?'&am='+amount:'')+'&cu=INR';
